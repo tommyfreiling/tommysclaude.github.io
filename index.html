@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Haiku">
+<title>Haiku — Write. Learn. Share.</title>
+<style>
+  :root {
+    --bg: #f8f6f1;
+    --card: #ffffff;
+    --border: #e8e4dc;
+    --text: #2d2d2d;
+    --text-secondary: #6a6a6a;
+    --text-muted: #a09890;
+    --accent: #5a7a64;
+    --accent-light: #e8f0ea;
+    --warm: #8a7a6a;
+    --warm-light: #f5f0e8;
+    --upvote: #5a7a64;
+    --downvote: #b07a6a;
+    --nav-height: 64px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 8px);
+  }
+  .serif { font-family: Georgia, 'Times New Roman', serif; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 2rem 1.5rem 1rem;
+    background: linear-gradient(180deg, #f0ece4 0%, var(--bg) 100%);
+  }
+  .header-jp { font-size: 1.1rem; letter-spacing: 0.3em; color: var(--text-muted); }
+  .header h1 { font-size: 1.8rem; font-weight: 300; margin: 0.25rem 0; font-family: Georgia, serif; }
+  .header p { font-size: 0.85rem; color: var(--text-secondary); max-width: 320px; margin: 0.5rem auto 0; line-height: 1.5; }
+
+  /* Tab Bar */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    padding: 0.75rem 1rem;
+    justify-content: center;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    padding: 0.5rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .tab-btn.active {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
+  }
+
+  /* Content */
+  .content { max-width: 600px; margin: 0 auto; padding: 1rem 1rem 2rem; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 0.75rem;
+    transition: box-shadow 0.2s;
+  }
+  .card:active { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .card-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  .card-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.35rem; }
+  .card-body { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.65; }
+
+  /* Expandable */
+  .expandable-trigger { cursor: pointer; }
+  .expandable-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+  }
+  .expandable-content.open {
+    max-height: 2000px;
+    padding-top: 1rem;
+  }
+  .expand-hint {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 0.5rem;
+  }
+
+  /* Learn Tab */
+  .concept-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    margin-right: 0.75rem;
+    flex-shrink: 0;
+  }
+  .concept-header { display: flex; align-items: center; }
+  .example-block {
+    background: var(--warm-light);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 0.75rem;
+    border-left: 3px solid #d4c9b8;
+  }
+  .example-block .haiku-text {
+    font-family: Georgia, serif;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--text);
+  }
+  .example-block .note {
+    font-size: 0.8rem;
+    color: var(--warm);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  /* Write Tab */
+  .write-area {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 1.75rem 1.5rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.3s;
+  }
+  .write-area.focused { border-color: var(--accent); }
+  .haiku-line-wrap {
+    position: relative;
+    margin-bottom: 1.25rem;
+    min-height: 52px;
+    border-bottom: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .haiku-line-wrap:last-child { margin-bottom: 0; }
+  .haiku-line-wrap.line-focus { border-bottom-color: var(--accent); }
+  .haiku-line-wrap.line-perfect { border-bottom-color: var(--accent); }
+  .line-display {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 0.15rem 0 0.35rem;
+    font-size: 1.2rem;
+    font-family: Georgia, serif;
+    line-height: 1.6;
+    pointer-events: none;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    min-height: 1.6em;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+  .line-input {
+    position: relative;
+    width: 100%;
+    border: none;
+    padding: 0.15rem 0 0.35rem;
+    font-size: 1.2rem;
+    font-family: Georgia, serif;
+    color: transparent;
+    caret-color: var(--text);
+    background: transparent;
+    outline: none;
+    line-height: 1.6;
+  }
+  .line-input::placeholder { color: #ccc; }
+  .line-placeholder {
+    position: absolute;
+    bottom: 0.35rem;
+    left: 0;
+    font-size: 1.2rem;
+    font-family: Georgia, serif;
+    color: #ccc;
+    pointer-events: none;
+    line-height: 1.6;
+  }
+  .syl-group {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: bottom;
+    position: relative;
+  }
+  .syl-num {
+    font-size: 0.5rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0px;
+    opacity: 0.65;
+    letter-spacing: 0;
+  }
+  .syl-num.color-a { color: #5a7a64; }
+  .syl-num.color-b { color: #8a6a50; }
+  .syl-num.color-over { color: #c44; }
+  .syl-text { line-height: 1.4; }
+  .syl-a { color: #5a7a64; }
+  .syl-b { color: #8a6a50; }
+  .syl-over { color: #c44; text-decoration: underline wavy #c44; }
+  .syl-space { }
+  .syl-punct { color: var(--text-muted); }
+  .line-status {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.85rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .haiku-line-wrap.line-perfect .line-status { opacity: 1; }
+
+  /* Feedback */
+  .feedback-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .feedback-item {
+    padding: 0.85rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    border-bottom: 1px solid #f0ece6;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .feedback-item:last-child { border-bottom: none; }
+  .feedback-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .feedback-item.pass { color: var(--accent); }
+  .feedback-item.warn { color: #b88a30; }
+  .feedback-item.info { color: var(--text-secondary); }
+
+  /* Submit button */
+  .submit-btn {
+    width: 100%;
+    padding: 0.9rem;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 1rem;
+    font-family: inherit;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .submit-btn:active:not(:disabled) { transform: scale(0.98); }
+
+  /* Community Tab */
+  .community-haiku {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .community-haiku .haiku-lines {
+    font-family: Georgia, serif;
+    font-size: 1.1rem;
+    line-height: 1.9;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+  }
+  .community-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .community-author {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  .vote-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .vote-btn {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    color: var(--text-muted);
+  }
+  .vote-btn:active { transform: scale(0.9); }
+  .vote-btn.upvoted { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+  .vote-btn.downvoted { background: #fde8e8; border-color: var(--downvote); color: var(--downvote); }
+  .vote-score {
+    font-size: 0.85rem;
+    font-weight: 600;
+    min-width: 28px;
+    text-align: center;
+    color: var(--text);
+  }
+
+  /* Sort controls */
+  .sort-bar {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    align-items: center;
+  }
+  .sort-label { font-size: 0.75rem; color: var(--text-muted); }
+  .sort-btn {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    background: transparent;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .sort-btn.active { background: var(--warm-light); border-color: var(--warm); color: var(--warm); }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: var(--text);
+    color: #fff;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    z-index: 1000;
+    transition: transform 0.3s ease;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Section divider */
+  .section-title {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin: 1.5rem 0 0.75rem;
+    padding-left: 0.25rem;
+  }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: calc(var(--nav-height) + var(--safe-bottom));
+    padding-bottom: var(--safe-bottom);
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 200;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    border: none;
+    background: none;
+    font-family: inherit;
+  }
+  .nav-icon { font-size: 1.4rem; }
+  .nav-label { font-size: 0.65rem; font-weight: 500; color: var(--text-muted); transition: color 0.2s; }
+  .nav-item.active .nav-label { color: var(--accent); font-weight: 600; }
+
+  /* Kigo table */
+  .kigo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .kigo-item {
+    background: var(--warm-light);
+    border-radius: 8px;
+    padding: 0.75rem;
+  }
+  .kigo-season {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--warm);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .kigo-examples { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+  }
+  .empty-state .icon { font-size: 2rem; margin-bottom: 0.75rem; }
+  .empty-state p { font-size: 0.85rem; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-jp">俳句</div>
+  <h1>Haiku</h1>
+  <p>Write. Learn. Share.</p>
+</div>
+
+<!-- Tab bar (hidden, controlled by bottom nav) -->
+<div id="toast" class="toast"></div>
+
+<div class="content">
+  <!-- COMPOSE TAB (Write + Learn combined) -->
+  <div id="tab-compose" class="tab-content active">
+    <div class="section-title">Compose Your Haiku</div>
+
+    <div class="write-area" id="writeArea">
+      <div class="haiku-line-wrap" id="wrap1">
+        <div class="line-display" id="display1"></div>
+        <div class="line-placeholder" id="ph1">five syllables...</div>
+        <input type="text" class="line-input" id="line1" data-target="5" oninput="onLineInput(1)" onfocus="onLineFocus(1)" onblur="onLineBlur(1)">
+        <span class="line-status">&#10003;</span>
+      </div>
+      <div class="haiku-line-wrap" id="wrap2">
+        <div class="line-display" id="display2"></div>
+        <div class="line-placeholder" id="ph2">seven syllables...</div>
+        <input type="text" class="line-input" id="line2" data-target="7" oninput="onLineInput(2)" onfocus="onLineFocus(2)" onblur="onLineBlur(2)">
+        <span class="line-status">&#10003;</span>
+      </div>
+      <div class="haiku-line-wrap" id="wrap3">
+        <div class="line-display" id="display3"></div>
+        <div class="line-placeholder" id="ph3">five syllables...</div>
+        <input type="text" class="line-input" id="line3" data-target="5" oninput="onLineInput(3)" onfocus="onLineFocus(3)" onblur="onLineBlur(3)">
+        <span class="line-status">&#10003;</span>
+      </div>
+    </div>
+
+    <div class="feedback-panel" id="feedbackPanel">
+      <div class="feedback-item info">
+        <span class="feedback-icon">&#9998;&#65039;</span>
+        <span>Start writing to see real-time feedback. Syllables highlight in <span class="syl-a" style="font-weight:600">green</span> and <span class="syl-b" style="font-weight:600">brown</span> as you type.</span>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" disabled onclick="submitHaiku()">
+      Share with Community
+    </button>
+
+    <div class="section-title" style="margin-top:2.5rem;">The Basics</div>
+
+    <div class="card expandable-trigger" onclick="toggleExpand(this)">
+      <div class="concept-header">
+        <div class="concept-icon" style="background:#f0ebe3;">&#128220;</div>
+        <div>
+          <div class="card-title">Structure: 5-7-5</div>
+          <div class="card-body">The rhythmic skeleton of every haiku</div>
+        </div>
+      </div>
+      <div class="expandable-content">
+        <div class="card-body" style="margin-bottom:0.75rem;">
+          A haiku is three lines: 5 syllables, 7 syllables, 5 syllables. In Japanese, these are technically <em>on</em> (morae), which are slightly different from English syllables — but the 5-7-5 structure has become the standard in English-language haiku.
+        </div>
+        <div class="card-body" style="margin-bottom:0.75rem;">
+          The brevity is the point. With only 17 syllables, every word must earn its place. There's nowhere to hide weak language.
+        </div>
+        <div class="example-block">
+          <div class="haiku-text">
+            An old silent pond...<br>
+            A frog jumps into the pond —<br>
+            Splash! Silence again.
+          </div>
+          <div class="note">— Matsuo Bashō (translated). Count the syllables: 5, 7, 5.</div>
+        </div>
+      </div>
+      <div class="expand-hint">tap to learn more</div>
+    </div>
+
+    <div class="card expandable-trigger" onclick="toggleExpand(this)">
+      <div class="concept-header">
+        <div class="concept-icon" style="background:#e8f0ea;">&#127807;</div>
+        <div>
+          <div class="card-title">Kigo (季語) — Seasonal Reference</div>
+          <div class="card-body">Grounding your poem in the natural world</div>
+        </div>
+      </div>
+      <div class="expandable-content">
+        <div class="card-body" style="margin-bottom:0.75rem;">
+          A <em>kigo</em> is a word or phrase that evokes a specific season. In classical haiku, this isn't optional — it anchors the poem in time and connects the personal observation to the larger cycle of nature.
+        </div>
+        <div class="card-body" style="margin-bottom:0.75rem;">
+          Kigo can be obvious (cherry blossoms = spring) or subtle (evening cicadas = late summer). Over centuries, Japanese poets compiled vast almanacs of seasonal words called <em>saijiki</em>.
+        </div>
+        <div class="kigo-grid">
+          <div class="kigo-item">
+            <div class="kigo-season">&#127800; Spring</div>
+            <div class="kigo-examples">Cherry blossoms, frogs, melting snow, swallows, haze</div>
+          </div>
+          <div class="kigo-item">
+            <div class="kigo-season">&#9728;&#65039; Summer</div>
+            <div class="kigo-examples">Cicadas, heat shimmer, thunderstorms, fireflies, sunflowers</div>
+          </div>
+          <div class="kigo-item">
+            <div class="kigo-season">&#127810; Autumn</div>
+            <div class="kigo-examples">Moon viewing, falling leaves, persimmons, migrating geese, dew</div>
+          </div>
+          <div class="kigo-item">
+            <div class="kigo-season">&#10052;&#65039; Winter</div>
+            <div class="kigo-examples">Snow, bare branches, cold wind, frozen pond, charcoal fire</div>
+          </div>
+        </div>
+      </div>
+      <div class="expand-hint">tap to learn more</div>
+    </div>
+
+    <div class="card expandable-trigger" onclick="toggleExpand(this)">
+      <div class="concept-header">
+        <div class="concept-icon" style="background:#f0e8ef;">&#9986;&#65039;</div>
+        <div>
+          <div class="card-title">Kireji (切れ字) — The Cutting Word</div>
+          <div class="card-body">The pause that creates meaning between images</div>
+        </div>
+      </div>
+      <div class="expandable-content">
+        <div class="card-body" style="margin-bottom:0.75rem;">
+          A <em>kireji</em> is a word that creates a pause or break in the haiku, dividing it into two contrasting or complementary parts. In Japanese, specific particles like <em>ya</em> (や), <em>kana</em> (かな), and <em>keri</em> (けり) serve this function.
+        </div>
+        <div class="card-body" style="margin-bottom:0.75rem;">
+          In English, we approximate kireji with punctuation — a dash, ellipsis, or colon. The cut creates a gap that the reader's mind must bridge, and that bridging is where the poem's deeper meaning lives.
+        </div>
+        <div class="example-block">
+          <div class="haiku-text">
+            Summer grasses —<br>
+            all that remains<br>
+            of warriors' dreams
+          </div>
+          <div class="note">— Bashō. The dash after "grasses" is the cut. It separates the physical present from the historical reflection, and your mind sparks across the gap.</div>
+        </div>
+      </div>
+      <div class="expand-hint">tap to learn more</div>
+    </div>
+
+    <div class="section-title">Advanced Concepts</div>
+
+    <div class="card expandable-trigger" onclick="toggleExpand(this)">
+      <div class="concept-header">
+        <div class="concept-icon" style="background:#e8ecf0;">&#127754;</div>
+        <div>
+          <div class="card-title">Mono no Aware (物の哀れ)</div>
+          <div class="card-body">The bittersweet awareness of impermanence</div>
+        </div>
+      </div>
+      <div class="expandable-content">
+        <div class="card-body" style="margin-bottom:0.75rem;">
+          Literally "the pathos of things" — a sensitivity to the transient nature of beauty and life. The cherry blossom is the perfect symbol: beautiful precisely because it falls. Great haiku often captures a moment that's already passing.
+        </div>
+        <div class="card-body" style="margin-bottom:0.75rem;">
+          This isn't sadness exactly — it's a heightened appreciation that comes from knowing something won't last. When you write a haiku, ask: does this moment carry the weight of its own impermanence?
+        </div>
+        <div class="example-block">
+          <div class="haiku-text">
+            This dewdrop world —<br>
+            is a dewdrop world,<br>
+            and yet, and yet...
+          </div>
+          <div class="note">— Kobayashi Issa, after losing his child. The purest expression of mono no aware: knowing the truth of impermanence and still being pierced by loss.</div>
+        </div>
+      </div>
+      <div class="expand-hint">tap to learn more</div>
+    </div>
+
+    <div class="card expandable-trigger" onclick="toggleExpand(this)">
+      <div class="concept-header">
+        <div class="concept-icon" style="background:#f0ebe3;">&#127861;</div>
+        <div>
+          <div class="card-title">Wabi-Sabi (侘寂)</div>
+          <div class="card-body">Finding beauty in simplicity and imperfection</div>
+        </div>
+      </div>
+      <div class="expandable-content">
+        <div class="card-body" style="margin-bottom:0.75rem;">
+          Wabi-sabi embraces the incomplete, the impermanent, and the imperfect. In haiku, this means favoring a cracked tea bowl over fine china, a withered branch over a blooming garden, silence over music.
+        </div>
+        <div class="card-body" style="margin-bottom:0.75rem;">
+          For your writing: resist the urge to make your haiku "pretty." The most powerful haiku often describe humble, overlooked moments — a puddle reflecting the sky, rust on a gate, the sound of a neighbor's radio through a wall.
+        </div>
+        <div class="example-block">
+          <div class="haiku-text">
+            On a withered branch<br>
+            a crow has settled —<br>
+            autumn evening
+          </div>
+          <div class="note">— Bashō. No ornamentation, no cleverness. Just a crow, a branch, and dusk. The emptiness is the beauty.</div>
+        </div>
+      </div>
+      <div class="expand-hint">tap to learn more</div>
+    </div>
+
+    <div class="card expandable-trigger" onclick="toggleExpand(this)">
+      <div class="concept-header">
+        <div class="concept-icon" style="background:#e8f0ea;">&#128065;&#65039;</div>
+        <div>
+          <div class="card-title">Show, Don't Tell</div>
+          <div class="card-body">Haiku presents an image — never an opinion</div>
+        </div>
+      </div>
+      <div class="expandable-content">
+        <div class="card-body" style="margin-bottom:0.75rem;">
+          The cardinal rule: a haiku presents a concrete sensory image and trusts the reader to feel the emotion. Never say "I felt sad" or "it was beautiful." Describe what you <em>saw</em>, and let the seeing do the work.
+        </div>
+        <div class="card-body" style="margin-bottom:0.75rem;">
+          Bashō's teacher Bucchō said: "Is there any good in saying everything?" The haiku should be a door left ajar, not a room fully lit.
+        </div>
+        <div class="example-block">
+          <div class="haiku-text" style="margin-bottom:0.5rem;">
+            <span style="color:#c44;text-decoration:line-through;">The sad lonely night<br>makes me feel so melancholy<br>as winter arrives</span>
+          </div>
+          <div style="text-align:center;color:var(--text-muted);font-size:0.8rem;margin:0.5rem 0;">vs.</div>
+          <div class="haiku-text">
+            Empty coat hook —<br>
+            the last train's whistle<br>
+            fading into snow
+          </div>
+          <div class="note">The first tells you how to feel. The second lets you feel it yourself.</div>
+        </div>
+      </div>
+      <div class="expand-hint">tap to learn more</div>
+    </div>
+  </div>
+
+  <!-- COMMUNITY TAB -->
+  <div id="tab-community" class="tab-content">
+    <div class="sort-bar">
+      <span class="sort-label">Sort:</span>
+      <button class="sort-btn active" onclick="sortCommunity('top', this)">Top</button>
+      <button class="sort-btn" onclick="sortCommunity('new', this)">New</button>
+      <button class="sort-btn" onclick="sortCommunity('discussed', this)">Discussed</button>
+    </div>
+
+    <div id="communityList"></div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab('compose', this)">
+    <span class="nav-icon">&#9997;&#65039;</span>
+    <span class="nav-label">Compose</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('community', this)">
+    <span class="nav-icon">&#127751;</span>
+    <span class="nav-label">Community</span>
+  </button>
+</div>
+
+<script>
+// --- Syllable Segmenter ---
+// Splits a word into syllable chunks for display highlighting
+function segmentWordSyllables(word) {
+  const clean = word.toLowerCase().replace(/[^a-z]/g, '');
+  if (!clean) return [word]; // punctuation-only token
+  const vowels = 'aeiouy';
+
+  // Find vowel groups (syllable nuclei positions)
+  const nuclei = [];
+  let inVowel = false;
+  for (let i = 0; i < clean.length; i++) {
+    if (vowels.includes(clean[i])) {
+      if (!inVowel) nuclei.push(i);
+      inVowel = true;
+    } else {
+      inVowel = false;
+    }
+  }
+
+  // Handle silent e
+  if (clean.endsWith('e') && nuclei.length > 1 && !clean.endsWith('le')) {
+    nuclei.pop();
+  }
+  // Handle consonant+le
+  if (clean.endsWith('le') && clean.length > 2 && !vowels.includes(clean[clean.length - 3])) {
+    const lePos = clean.length - 2;
+    if (!nuclei.includes(lePos)) nuclei.push(lePos);
+    nuclei.sort((a, b) => a - b);
+  }
+
+  if (nuclei.length <= 1) return [word]; // single syllable
+
+  // Split word into syllable chunks based on nuclei positions
+  const chunks = [];
+  for (let n = 0; n < nuclei.length; n++) {
+    const start = n === 0 ? 0 : Math.ceil((nuclei[n - 1] + nuclei[n]) / 2);
+    const end = n === nuclei.length - 1 ? word.length : Math.ceil((nuclei[n] + nuclei[n + 1]) / 2);
+    // Map back to original word (preserving case and punctuation)
+    chunks.push(word.slice(start, end));
+  }
+  // Catch any trailing characters
+  const used = chunks.reduce((a, c) => a + c.length, 0);
+  if (used < word.length) {
+    chunks[chunks.length - 1] += word.slice(used);
+  }
+  return chunks;
+}
+
+function countSyllables(text) {
+  if (!text || !text.trim()) return 0;
+  const clean = text.trim().toLowerCase().replace(/[^a-z\s]/g, '');
+  if (!clean) return 0;
+  return clean.split(/\s+/).reduce((total, w) => {
+    if (!w) return total;
+    return total + Math.max(1, segmentWordSyllables(w).length);
+  }, 0);
+}
+
+// --- Kigo Detection ---
+const kigoWords = {
+  spring: ['cherry', 'blossom', 'blossoms', 'frog', 'frogs', 'melt', 'melting', 'thaw', 'swallow', 'swallows', 'haze', 'bud', 'buds', 'plum', 'warbler', 'butterfly', 'spring', 'sprout', 'rain', 'tulip', 'daffodil', 'robin'],
+  summer: ['cicada', 'cicadas', 'heat', 'thunder', 'firefly', 'fireflies', 'sunflower', 'sunflowers', 'mosquito', 'fan', 'sweat', 'summer', 'melon', 'watermelon', 'humid', 'drought', 'lotus', 'iris', 'lily'],
+  autumn: ['moon', 'moonlight', 'falling', 'leaf', 'leaves', 'persimmon', 'geese', 'goose', 'dew', 'harvest', 'autumn', 'fall', 'cricket', 'scarecrow', 'fog', 'mist', 'chrysanthemum', 'acorn', 'mushroom', 'pumpkin'],
+  winter: ['snow', 'frost', 'ice', 'frozen', 'bare', 'cold', 'winter', 'sleet', 'icicle', 'charcoal', 'owl', 'crow', 'withered', 'dormant', 'north wind', 'blanket', 'hearth', 'ember']
+};
+
+function detectKigo(text) {
+  const lower = text.toLowerCase();
+  const found = [];
+  for (const [season, words] of Object.entries(kigoWords)) {
+    for (const word of words) {
+      if (lower.includes(word)) {
+        found.push({ season, word });
+      }
+    }
+  }
+  return found;
+}
+
+// --- Kireji Detection ---
+function detectKireji(text) {
+  const markers = ['—', '...', '–', ':', ';', '!'];
+  return markers.some(m => text.includes(m));
+}
+
+// --- Syllable Highlighter ---
+// Renders colored syllable spans into the display div for a given line
+function renderHighlightedLine(lineNum) {
+  const input = document.getElementById(`line${lineNum}`);
+  const display = document.getElementById(`display${lineNum}`);
+  const placeholder = document.getElementById(`ph${lineNum}`);
+  const wrap = document.getElementById(`wrap${lineNum}`);
+  const target = parseInt(input.dataset.target);
+  const text = input.value;
+
+  // Show/hide placeholder
+  placeholder.style.display = text.length > 0 ? 'none' : '';
+
+  if (!text.trim()) {
+    display.innerHTML = '';
+    wrap.classList.remove('line-perfect');
+    return 0;
+  }
+
+  // Tokenize: split into words and whitespace, preserving order
+  const tokens = text.match(/(\S+|\s+)/g) || [];
+  let syllableIndex = 0; // global syllable counter across the line
+  let totalSyllables = 0;
+  let html = '';
+
+  for (const token of tokens) {
+    if (/^\s+$/.test(token)) {
+      // Whitespace — render as-is
+      html += `<span class="syl-space">${token}</span>`;
+      continue;
+    }
+
+    // Check if token is purely punctuation
+    const stripped = token.replace(/[^a-zA-Z]/g, '');
+    if (!stripped) {
+      html += `<span class="syl-punct">${token}</span>`;
+      continue;
+    }
+
+    // Segment into syllables
+    const sylChunks = segmentWordSyllables(token);
+    const wordSylCount = Math.max(1, segmentWordSyllables(stripped).length);
+
+    // Render each syllable chunk with alternating color and number above
+    for (const chunk of sylChunks) {
+      const hasLetters = /[a-zA-Z]/.test(chunk);
+      if (hasLetters) {
+        totalSyllables++;
+        if (totalSyllables > target) {
+          html += `<span class="syl-group"><span class="syl-num color-over">${totalSyllables}</span><span class="syl-text syl-over">${chunk}</span></span>`;
+        } else {
+          const colorClass = syllableIndex % 2 === 0 ? 'syl-a' : 'syl-b';
+          const numColor = syllableIndex % 2 === 0 ? 'color-a' : 'color-b';
+          html += `<span class="syl-group"><span class="syl-num ${numColor}">${totalSyllables}</span><span class="syl-text ${colorClass}">${chunk}</span></span>`;
+        }
+        syllableIndex++;
+      } else {
+        html += `<span class="syl-punct">${chunk}</span>`;
+      }
+    }
+  }
+
+  display.innerHTML = html;
+
+  // Mark line as perfect if syllable count matches
+  if (totalSyllables === target) {
+    wrap.classList.add('line-perfect');
+  } else {
+    wrap.classList.remove('line-perfect');
+  }
+
+  return totalSyllables;
+}
+
+function onLineInput(lineNum) {
+  renderHighlightedLine(lineNum);
+  updateFeedback();
+}
+
+function onLineFocus(lineNum) {
+  document.getElementById('writeArea').classList.add('focused');
+  document.getElementById(`wrap${lineNum}`).classList.add('line-focus');
+}
+
+function onLineBlur(lineNum) {
+  document.getElementById('writeArea').classList.remove('focused');
+  document.getElementById(`wrap${lineNum}`).classList.remove('line-focus');
+}
+
+// --- Update Feedback ---
+function updateFeedback() {
+  const lines = [
+    document.getElementById('line1').value,
+    document.getElementById('line2').value,
+    document.getElementById('line3').value
+  ];
+  const targets = [5, 7, 5];
+  const counts = lines.map(l => countSyllables(l));
+  const fullText = lines.join(' ');
+  const hasContent = lines.some(l => l.trim().length > 0);
+  const allFilled = lines.every(l => l.trim().length > 0);
+
+  // Build feedback
+  const feedback = [];
+
+  if (!hasContent) {
+    feedback.push({ type: 'info', icon: '&#9998;&#65039;', text: 'Start writing to see real-time feedback. Syllables highlight in <span class="syl-a" style="font-weight:600">green</span> and <span class="syl-b" style="font-weight:600">brown</span> as you type.' });
+  } else {
+    // Syllable check
+    const allPerfect = allFilled && counts[0] === 5 && counts[1] === 7 && counts[2] === 5;
+
+    if (allPerfect) {
+      feedback.push({ type: 'pass', icon: '&#9989;', text: 'Perfect 5-7-5 structure!' });
+    } else if (allFilled) {
+      const issues = [];
+      for (let i = 0; i < 3; i++) {
+        if (counts[i] !== targets[i]) {
+          const diff = counts[i] - targets[i];
+          if (diff > 0) {
+            issues.push(`Line ${i+1}: ${diff} syllable${diff!==1?'s':''} over`);
+          } else {
+            issues.push(`Line ${i+1}: ${Math.abs(diff)} syllable${Math.abs(diff)!==1?'s':''} short`);
+          }
+        }
+      }
+      feedback.push({ type: 'warn', icon: '&#128290;', text: issues.join(' &middot; ') });
+    } else {
+      const filled = lines.filter(l => l.trim().length > 0).length;
+      feedback.push({ type: 'info', icon: '&#128290;', text: `${filled}/3 lines written — keep going.` });
+    }
+
+    // Kigo check
+    const kigos = detectKigo(fullText);
+    if (kigos.length > 0) {
+      const seasons = [...new Set(kigos.map(k => k.season))];
+      const words = kigos.map(k => `"${k.word}"`).join(', ');
+      if (seasons.length === 1) {
+        feedback.push({ type: 'pass', icon: '&#127807;', text: `Kigo: ${words} (${seasons[0]})` });
+      } else {
+        feedback.push({ type: 'warn', icon: '&#127807;', text: `Multiple seasons (${seasons.join(', ')}) — classical haiku uses one.` });
+      }
+    } else if (allFilled) {
+      feedback.push({ type: 'warn', icon: '&#127807;', text: 'No kigo detected — consider a seasonal word to ground your poem.' });
+    }
+
+    // Kireji check
+    if (detectKireji(fullText)) {
+      feedback.push({ type: 'pass', icon: '&#9986;&#65039;', text: 'Kireji (cutting word) present — nice pause.' });
+    } else if (allFilled) {
+      feedback.push({ type: 'info', icon: '&#9986;&#65039;', text: 'Try a dash (—) or ellipsis (...) for a kireji cut.' });
+    }
+
+    // Show don't tell check
+    const tellingWords = ['feel', 'feeling', 'felt', 'sad', 'happy', 'beautiful', 'ugly', 'love', 'hate', 'lonely', 'amazing', 'wonderful', 'terrible', 'horrible'];
+    const foundTelling = tellingWords.filter(w => fullText.toLowerCase().includes(w));
+    if (foundTelling.length > 0 && allFilled) {
+      feedback.push({ type: 'warn', icon: '&#128065;&#65039;', text: `"${foundTelling[0]}" tells — try showing with an image instead.` });
+    } else if (allFilled && !foundTelling.length) {
+      feedback.push({ type: 'pass', icon: '&#128065;&#65039;', text: 'Strong imagery — showing, not telling.' });
+    }
+  }
+
+  // Render feedback
+  const panel = document.getElementById('feedbackPanel');
+  panel.innerHTML = feedback.map(f =>
+    `<div class="feedback-item ${f.type}"><span class="feedback-icon">${f.icon}</span><span>${f.text}</span></div>`
+  ).join('');
+
+  // Enable/disable submit
+  document.getElementById('submitBtn').disabled = !allFilled;
+}
+
+// --- Community Data ---
+let communityHaiku = [
+  { id: 1, lines: ['Cherry blossoms surge —', 'each branch heavier with pink,', 'wind waits, remembering'], author: 'Anonymous Poet', score: 24, votes: {}, time: Date.now() - 86400000*3 },
+  { id: 2, lines: ['Bare persimmon tree —', 'the fruit was sweeter, they say,', 'before the first frost'], author: 'Autumn Walker', score: 19, votes: {}, time: Date.now() - 86400000*2 },
+  { id: 3, lines: ['Empty coat hook —', 'the last train\'s whistle', 'fading into snow'], author: 'Night Rider', score: 31, votes: {}, time: Date.now() - 86400000 },
+  { id: 4, lines: ['One grain of rice placed —', 'the chessboard groans at the end,', 'patience is ruthless'], author: 'Market Sage', score: 15, votes: {}, time: Date.now() - 86400000*5 },
+  { id: 5, lines: ['Morning glory —', 'the well bucket entangled,', 'I ask for water'], author: 'Garden Keeper', score: 27, votes: {}, time: Date.now() - 86400000*4 },
+  { id: 6, lines: ['Autumn moon, cloud-veiled —', 'the lake still holds its brightness', 'though the source is gone'], author: 'Still Water', score: 22, votes: {}, time: Date.now() - 3600000*12 },
+  { id: 7, lines: ['Snow on temple bell —', 'the sound it might have made', 'melts with the morning'], author: 'Dawn Listener', score: 18, votes: {}, time: Date.now() - 3600000*6 },
+];
+
+let currentSort = 'top';
+let nextId = 8;
+
+function sortCommunity(method, btn) {
+  currentSort = method;
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderCommunity();
+}
+
+function renderCommunity() {
+  const sorted = [...communityHaiku];
+  if (currentSort === 'top') {
+    sorted.sort((a, b) => b.score - a.score);
+  } else if (currentSort === 'new') {
+    sorted.sort((a, b) => b.time - a.time);
+  } else {
+    sorted.sort((a, b) => b.score - a.score); // placeholder for "discussed"
+  }
+
+  const list = document.getElementById('communityList');
+  if (sorted.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">&#127751;</div><p>No haiku yet. Be the first to share one!</p></div>`;
+    return;
+  }
+
+  list.innerHTML = sorted.map(h => {
+    const vote = h.votes['user'] || 0;
+    return `
+      <div class="community-haiku">
+        <div class="haiku-lines">${h.lines.join('<br>')}</div>
+        <div class="community-meta">
+          <span class="community-author">— ${h.author}</span>
+          <div class="vote-controls">
+            <button class="vote-btn ${vote===1?'upvoted':''}" onclick="voteHaiku(${h.id}, 1)">&#9650;</button>
+            <span class="vote-score">${h.score}</span>
+            <button class="vote-btn ${vote===-1?'downvoted':''}" onclick="voteHaiku(${h.id}, -1)">&#9660;</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function voteHaiku(id, direction) {
+  const haiku = communityHaiku.find(h => h.id === id);
+  if (!haiku) return;
+  const currentVote = haiku.votes['user'] || 0;
+  if (currentVote === direction) {
+    // Undo vote
+    haiku.score -= direction;
+    haiku.votes['user'] = 0;
+  } else {
+    haiku.score -= currentVote; // undo previous
+    haiku.score += direction;
+    haiku.votes['user'] = direction;
+  }
+  renderCommunity();
+}
+
+function submitHaiku() {
+  const lines = [
+    document.getElementById('line1').value.trim(),
+    document.getElementById('line2').value.trim(),
+    document.getElementById('line3').value.trim()
+  ];
+  if (lines.some(l => !l)) return;
+
+  communityHaiku.unshift({
+    id: nextId++,
+    lines: lines,
+    author: 'You',
+    score: 1,
+    votes: { 'user': 1 },
+    time: Date.now()
+  });
+
+  // Clear inputs
+  document.getElementById('line1').value = '';
+  document.getElementById('line2').value = '';
+  document.getElementById('line3').value = '';
+  updateFeedback();
+
+  // Show toast and switch to community
+  showToast('Haiku shared!');
+  setTimeout(() => {
+    document.querySelector('.nav-item:nth-child(2)').click();
+    sortCommunity('new', document.querySelectorAll('.sort-btn')[1]);
+  }, 600);
+}
+
+// --- Tab Switching ---
+function switchTab(tabId, navItem) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`tab-${tabId}`).classList.add('active');
+  if (navItem) navItem.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (tabId === 'community') renderCommunity();
+}
+
+// --- Expandable Cards ---
+function toggleExpand(card) {
+  const content = card.querySelector('.expandable-content');
+  const hint = card.querySelector('.expand-hint');
+  const isOpen = content.classList.contains('open');
+  // Close all others
+  document.querySelectorAll('.expandable-content.open').forEach(c => {
+    c.classList.remove('open');
+    c.closest('.card').querySelector('.expand-hint').textContent = 'tap to learn more';
+  });
+  if (!isOpen) {
+    content.classList.add('open');
+    hint.textContent = 'tap to close';
+  }
+}
+
+// --- Toast ---
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// --- Init ---
+renderCommunity();
+</script>
+</body>
+</html>
